@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conversor</title>
+  <style>
+    /* ======== VARIABLES DE COLOR Y FUENTE ======== */
+    :root {
+      --bg: #f2f2f2;
+      --white: #ffffff;
+      --gray-border: #e6e6e6;
+      --text: #333333;
+      --accent: #ff9f0a;
+      --accent-hover: #ffb340;
+      --font: "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--bg);
+      font-family: var(--font);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    /* ======== CONTENEDOR PRINCIPAL ======== */
+    .conversor {
+      background: var(--bg);
+      width: 340px;
+      max-width: 90vw;
+      padding: 30px 25px;
+      border-radius: var(--radius);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 15px;
+    }
+
+    h1 {
+      text-align: center;
+      color: var(--text);
+      font-size: 1.6rem;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    /* ======== SELECTS ======== */
+    select, input {
+      padding: 10px;
+      border-radius: var(--radius);
+      border: 1px solid var(--gray-border);
+      font-size: 1rem;
+      text-align: center;
+      font-family: var(--font);
+      background: var(--white);
+      transition: all 0.2s ease;
+    }
+
+    select:focus, input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 4px rgba(255,159,10,0.3);
+    }
+
+    /* ======== BOTÓN ======== */
+    button {
+      background: var(--accent);
+      border: none;
+      color: white;
+      padding: 12px;
+      font-size: 1.1rem;
+      font-family: var(--font);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+      transform: scale(1.03);
+    }
+
+    /* ======== RESULTADO ======== */
+    .resultado {
+      text-align: center;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 10px;
+      min-height: 28px;
+    }
+
+    @media (max-width: 400px) {
+      .conversor {
+        width: 90%;
+        padding: 20px;
+      }
+      h1 {
+        font-size: 1.4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="conversor">
+    <h1>Conversor</h1>
+
+    <select id="tipo" onchange="actualizarDirecciones()">
+      <option value="temp">Temperatura</option>
+      <option value="dist">Distancia</option>
+    </select>
+
+    <select id="direccion">
+      <option value="c-f">°C → °F</option>
+      <option value="f-c">°F → °C</option>
+    </select>
+
+    <input type="number" id="entrada" placeholder="Ingrese un valor" />
+
+    <button onclick="convertir()">Convertir</button>
+
+    <div class="resultado" id="resultado">Resultado: —</div>
+  </div>
+
+  <script>
+    const tipo = document.getElementById("tipo");
+    const direccion = document.getElementById("direccion");
+    const entrada = document.getElementById("entrada");
+    const resultado = document.getElementById("resultado");
+
+    function actualizarDirecciones() {
+      const valor = tipo.value;
+      direccion.innerHTML = "";
+
+      if (valor === "temp") {
+        direccion.innerHTML += `<option value="c-f">°C → °F</option>`;
+        direccion.innerHTML += `<option value="f-c">°F → °C</option>`;
+      } else if (valor === "dist") {
+        direccion.innerHTML += `<option value="km-mi">Km → Mi</option>`;
+        direccion.innerHTML += `<option value="mi-km">Mi → Km</option>`;
+      }
+    }
+
+    function convertir() {
+      const tipoConv = tipo.value;
+      const dir = direccion.value;
+      const val = parseFloat(entrada.value);
+
+      if (isNaN(val)) {
+        resultado.textContent = "Ingrese un número válido.";
+        return;
+      }
+
+      let res;
+      let unidad = "";
+
+      if (tipoConv === "temp") {
+        if (dir === "c-f") {
+          res = (val * 9/5) + 32;
+          unidad = "°F";
+        } else {
+          res = (val - 32) * 5/9;
+          unidad = "°C";
+        }
+      } else if (tipoConv === "dist") {
+        if (dir === "km-mi") {
+          res = val * 0.621371;
+          unidad = "mi";
+        } else {
+          res = val / 0.621371;
+          unidad = "km";
+        }
+      }
+
+      resultado.textContent = `Resultado: ${res.toFixed(2)} ${unidad}`;
+    }
+  </script>
+
+</body>
+</html>
